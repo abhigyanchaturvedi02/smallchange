@@ -79,3 +79,5 @@ details { width: 100%; } summary { cursor: pointer; font-weight: 700; padding: .
   .pile.hit .bit.leaps { animation: leap .35s backwards; animation-delay: .3s !important; } @keyframes leap { from { transform: none; } }
   @keyframes beg { from { transform: translateX(-3px) rotate(-.4deg); } to { transform: translateX(3px) rotate(.4deg); } }
 }
+.ad { width: 100%; max-width: 52rem; margin: 7rem auto 2rem; padding-inline: clamp(1rem, 3vw, 2rem); box-sizing: border-box; } main > .ad { margin-top: 4rem; }
+.prose { max-width: 40rem; } .prose h3 { margin: 1rem 0 0; font: 800 1.3rem/1.2 var(--display); } .prose ul { padding-left: 1.2rem; list-style: disc; display: grid; gap: .5rem; } .prose a { text-decoration: underline; }

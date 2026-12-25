@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { adClient } from "./src/ads.ts";
 import { games } from "./src/games.ts";
 
 const site = "https://abhigyanchaturvedi02.github.io/smallchange/";
@@ -47,8 +48,21 @@ const pages = (): Plugin => ({
       mkdirSync(`dist/${game.slug}`, { recursive: true });
       writeFileSync(`dist/${game.slug}/index.html`, page);
     }
+    const privacy = `${site}privacy/`;
+    mkdirSync("dist/privacy", { recursive: true });
+    writeFileSync(
+      "dist/privacy/index.html",
+      html
+        .replace(/<title>.*?<\/title>/, () => "<title>Privacy | Small Change</title>")
+        .replace(/(name="description" content=")[^"]*/, (_, start: string) => start + "What Small Change keeps on your device, and how its adverts work.")
+        .replace(/(property="og:title" content=")[^"]*/, (_, start: string) => start + "Privacy")
+        .replace(/(property="og:description" content=")[^"]*/, (_, start: string) => start + "What Small Change keeps on your device, and how its adverts work.")
+        .replace(/(rel="canonical" href=")[^"]*/, (_, start: string) => start + privacy)
+        .replace(/(property="og:url" content=")[^"]*/, (_, start: string) => start + privacy)
+        .replace(/\s*<script type="application\/ld\+json" id="schema">[\s\S]*?<\/script>/, ""),
+    );
     writeFileSync("dist/404.html", html.replace(/\s*<link rel="canonical"[^>]*>/, "").replace("<title>", '<meta name="robots" content="noindex" /><title>'));
-    const urls = [site, ...games.map((game) => `${site}${game.slug}/`)];
+    const urls = [site, ...games.map((game) => `${site}${game.slug}/`), privacy];
     writeFileSync(
       "dist/sitemap.xml",
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n")}\n</urlset>\n`,
@@ -56,4 +70,19 @@ const pages = (): Plugin => ({
   },
 });
 
-export default defineConfig({ base: "/smallchange/", plugins: [react(), pages()] });
+/** Adds Google's AdSense tag to every page once a publisher ID is set in src/ads.ts. Until then it adds nothing. */
+const adsense = (): Plugin => ({
+  name: "adsense",
+  transformIndexHtml() {
+    if (!/^ca-pub-\d{10,20}$/.test(adClient)) {
+      if (adClient) throw new Error(`adClient in src/ads.ts should look like ca-pub-1234567890123456, not ${adClient}`);
+      return [];
+    }
+    return [
+      { tag: "meta", attrs: { name: "google-adsense-account", content: adClient }, injectTo: "head" },
+      { tag: "script", attrs: { async: true, src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`, crossorigin: "anonymous" }, injectTo: "head" },
+    ];
+  },
+});
+
+export default defineConfig({ base: "/smallchange/", plugins: [react(), pages(), adsense()] });

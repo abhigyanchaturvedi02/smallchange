@@ -45,7 +45,7 @@ The market in **Do nothing** is invented, and isn't advice.
 - The spending game's balance only ever moves in whole rupees, so it can reach exactly zero.
 - Each game has its own page and loads only when opened.
 - Light and dark themes, keyboard play, phone layouts, and no movement if your device asks for less.
-- No accounts, adverts or tracking. Best scores stay in your browser.
+- No accounts. Best scores stay in your browser. There are no adverts until an AdSense ID is set in `src/ads.ts`, and the [privacy page](https://abhigyanchaturvedi02.github.io/smallchange/privacy/) changes to match.
 
 The idea of small, single-joke web games owes a lot to [neal.fun](https://neal.fun). The drawings, writing and code here are original.
 
@@ -55,6 +55,7 @@ src/
   logic/      rules and content for each game, with 12 tests
   games/      the screens
   games.ts    the list that builds the home page and each game's page
+  ads.ts      AdSense settings, empty until the site is approved
 ```
 
 ## Run it

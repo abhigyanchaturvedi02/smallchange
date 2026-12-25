@@ -1,6 +1,9 @@
-import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from "react";
 import { Pic } from "./art";
 import { games, type Game } from "./games";
+import { AdSlot } from "./AdSlot";
+import { adSlots, adsOn } from "./ads";
+import { Privacy } from "./Privacy";
 import { ThemeToggle } from "./ThemeToggle";
 import { readBest } from "./ui";
 
@@ -21,6 +24,7 @@ export function App() {
   useEffect(() => {
     if (game) document.documentElement.dataset.game = game.slug;
   }, [game]);
+  if (slug === "privacy") return <Page title="Privacy"><Privacy /></Page>;
   return game ? <Play game={game} /> : <Home missing={slug !== ""} />;
 }
 
@@ -30,6 +34,7 @@ function Play({ game }: { game: Game }) {
     <>
       <header className="bar"><a href={base}>All games</a><h1>{game.title}</h1><ThemeToggle /></header>
       <main className="play"><Suspense fallback={<p>Loading…</p>}><View /></Suspense></main>
+      <AdSlot slot={adSlots.game} />
     </>
   );
 }
@@ -46,8 +51,28 @@ function Home({ missing }: { missing: boolean }) {
             return <li key={game.slug} data-game={game.slug}><a href={`${base}${game.slug}/`}><Pic name={game.pic} /><strong>{game.title}</strong><span>{game.line}{best && <b> Your best: {best.text}</b>}</span></a></li>;
           })}
         </ul>
+        <AdSlot slot={adSlots.home} />
       </main>
-      <footer><p>No accounts, no adverts. Scores stay on your device.</p><p>Made by <a href="https://abhigyanchaturvedi.vercel.app">Abhigyan Chaturvedi</a></p></footer>
+      <Footer />
     </>
+  );
+}
+
+function Page({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <>
+      <header className="bar"><a href={base}>All games</a><h1>{title}</h1><ThemeToggle /></header>
+      <main className="play">{children}</main>
+      <Footer />
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <footer>
+      <p>{adsOn ? "No accounts. Ads keep the games free." : "No accounts, no adverts."} Scores stay on your device. <a href={`${base}privacy/`}>Privacy</a></p>
+      <p>Made by <a href="https://abhigyanchaturvedi.vercel.app">Abhigyan Chaturvedi</a></p>
+    </footer>
   );
 }
