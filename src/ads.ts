@@ -6,7 +6,7 @@
  * the footer stops saying "no adverts", and the privacy page explains the ads.
  * Ad boxes appear only where a slot ID below is also set.
  */
-export const adClient = ""; // like "ca-pub-1234567890123456"
+export const adClient = "ca-pub-1842409043275755"; // like "ca-pub-1234567890123456"
 
 /** Slot IDs from AdSense, Ads, By ad unit. A slot left empty shows nothing. */
 export const adSlots = {
